@@ -117,7 +117,7 @@ void buildListFromArray(Node** head, int *mas, int size)
     clearList(head);
     if (!mas || size <= 0) return;
     Node* tail = nullptr;
-    for (int i = 0; i < size; ++i)
+    for (int i = 0; i < size; i++)
     {
         Node* n = createNode(mas[i]);
         if (!*head)
@@ -146,44 +146,65 @@ int findMax(Node* head)
 //                     Генерация данных. Тут используем вашу функцию по генерации данных
 // ============================================================
 
-int * crateArray(size_t size, int minVal, int maxVal, int type)
+int * createArray(int size, int minVal, int maxVal, int type)
 {
     if (size <= 0) return nullptr;
     if (minVal > maxVal) return nullptr;
-    srand(time(NULL));
+
     int *arr = (int*) malloc(size *sizeof(int));
     if (arr == NULL)
     {
         return NULL;
     }
+    int tmp = 0;
+    int z;
+    int sw;
     switch (type)
     {
-    case 1: //случайный
-        for (size_t i = 0; i < size; i++)
+    case 0: //случайный
+        for (int i = 0; i < size; i++)
         {
             arr[i] = minVal + rand() % (maxVal - minVal + 1);
         }
         break;
-    case 2://мало уникальный
-        for (size_t i = 0; i < size; i++)
+    case 1://мало уникальный
+        for (int i = 0; i < size; i++)
         {
             arr[i] = 1 + rand() % (2 - 1 + 1);
         }
         break;
+    case 2: //почти отсортирован
+
+        for (int i = 0; i < size; i++)
+        {
+            //arr[i] = minVal + rand() % (maxVal - minVal + 1);
+            z = minVal + tmp;
+            if (z > maxVal) z = maxVal;
+            arr[i] = z;
+            tmp++;
+
+        }
+        sw = 1 + rand() % 3;
+        for (int j = 0; j < sw; j++)
+        {
+            int pos = rand() % (size - 1);
+            std::swap(arr[pos], arr[pos + 1]);
+        }
+        break;
     case 3: //обратный порядок
-        for (size_t i = 0; i < size; i++)
+
+
+        for (int i = 0; i < size; i++)
         {
-            arr[i] = minVal + rand() % (maxVal - minVal + 1);
+            //arr[i] = minVal + rand() % (maxVal - minVal + 1);
+            z = maxVal - tmp;
+            if (z < minVal) z = minVal;
+            arr[i] = z;
+            tmp++;
+
         }
         break;
-    case 4: //почти отсортирован
-        for (size_t i = 0; i < size; i++)
-        {
-            arr[i] = minVal + rand() % (maxVal - minVal + 1);
-        }
-        break;
-    default:
-        break;
+
     }
     return arr;
 }
@@ -195,12 +216,12 @@ void generateNewData()
 {
     //Тут задается общее количество переменных. и генерируются данные
     const int SIZE = 16;
-    //int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
-    //createListFromArray(g.head, arr)
+    int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
+    buildListFromArray(&g.head, arr, SIZE);
     //Инициализация состояния g
-//    g.size     = SIZE;
-//    g.maxValue = findMax(g.head);
-//    if (g.maxValue < 1) g.maxValue = 1;
+    g.size     = SIZE;
+    g.maxValue = findMax(g.head);
+    if (g.maxValue < 1) g.maxValue = 1;
 }
 
 // ============================================================
@@ -414,9 +435,9 @@ public:
 
         comboType = new QComboBox;
         comboType->addItem("Случайный");
-        comboType->addItem("Обратный порядок");
-        comboType->addItem("Почти отсортированный");
         comboType->addItem("Мало уникальных");
+        comboType->addItem("Почти отсортированный");
+        comboType->addItem("Обратный порядок");
 
         spinMin = new QSpinBox;
         spinMin->setRange(1, 999);
@@ -630,6 +651,7 @@ private:
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    srand(time(NULL));
     app.setStyle("Fusion");
 
     MainWindow w;

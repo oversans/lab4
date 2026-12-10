@@ -321,19 +321,104 @@ bool stepBubble()
 }
 
 // -------------------- Ваша сортировка -----------------
-bool someSort()
+bool InsertionSort()
 {
+        if (!g.head || g.size < 2) return true;
+
+        // ---------- Первый вход: i = 1 ----------
+        // resetAlgorithmState() ставит iNode = head (i = 0).
+        // Для вставок i = 0 уже "отсортирован", поэтому стартуем с i = 1.
+        if (!g.innerStarted && g.iNode == g.head)
+        {
+            g.iNode = g.head->next;   // i = 1
+            g.pass  = 1;
+            // если элементов меньше 2 — уже отсортировано
+            if (!g.iNode) return true;
+        }
+
+        // ---------- PhaseMove: ищем место для key ----------
+        if (g.phase == PhaseMove)
+        {
+            if (!g.iNode)
+                return true;
+
+            if (!g.innerStarted)
+            {
+                // старт нового i...
+                g.jNode = g.head;
+                g.key   = g.iNode->value;
+                g.innerStarted = true;
+                return false;
+            }
 
 
+            // Ищем первый узел, где value > key (место вставки)
+            if (g.jNode != g.iNode && g.jNode->value <= g.key)
+            {
+                g.jNode = g.jNode->next;
+                return false; // <--- ВАЖНО: выходим, чтобы экран перерисовался!
+            }
+
+            if (g.jNode == g.iNode)
+            {
+                // key уже на своём месте (все слева <= key) → i++
+                g.pass++;
+                g.iNode = g.iNode->next;
+                g.innerStarted = false;
+                g.jNode = nullptr;
+                g.comparing1 = g.comparing2 = nullptr;
+
+                if (!g.iNode)
+                    return true;
+
+                g.phase = PhaseMove;
+                return false;
+            }
+
+            // Нашли место вставки → мигаем парой (jNode, iNode)
+            startBlink(g.jNode, g.iNode);
+            return false;
+        }
+
+        // ---------- PhaseBlink  ----------
+
+        // ---------- PhaseAction ----------
+        if (g.phase == PhaseAction)
+        {
+
+
+            g.comparing1 = g.jNode;
+            g.comparing2 = g.iNode;
+            g.comparisons++;
+
+            int carry = g.key;
+            Node* p   = g.jNode;
+
+            while (p != g.iNode)
+            {
+                int tmp = p->value;
+                p->value = carry;
+                carry    = tmp;
+                p = p->next;
+                g.swaps++;
+            }
+            g.iNode->value = carry;
+
+            // Переход к следующему i
+            g.pass++;
+            g.iNode = g.iNode->next;
+            g.innerStarted = false;
+            g.jNode = nullptr;
+            g.comparing1 = g.comparing2 = nullptr;
+
+            // ВАЖНО: Мы НЕ возвращаем true здесь!
+            // Мы возвращаем false, чтобы canvas->update() отрисовал сдвиг.
+            g.phase = PhaseMove;
+            return false;
+        }
     return false;
 }
-// -------------------- Insertion --------------------
-bool stepInsertion()
-{
-    //Эта функция не нужна, убрать!
 
-    return false;
-}
 
 // ============================================================
 //                   Рисуем bars. Эту функцию смотрим внимательно
@@ -429,7 +514,7 @@ public:
 
         comboAlgo = new QComboBox;
         comboAlgo->addItem("Bubble Sort");
-        comboAlgo->addItem("Your SORT!!!!!!");
+        comboAlgo->addItem("Insertion Sort");
 
 
 
@@ -545,7 +630,7 @@ private slots:
 
         switch (g.algo) {
         case 0: done = stepBubble();     break;
-
+        case 1: done = InsertionSort();     break;
         }
 
         updateStats();
@@ -622,7 +707,7 @@ private:
     void updateStats()
     {
         // что здесь объявляем????
-        const char* names[] = {"Bubble"};
+        const char* names[] = {"Bubble", "Insert"};
 
         statsLabel->setText(
             QString("[%1]   Сравнений: %2    Обменов: %3    Элементов: %4")

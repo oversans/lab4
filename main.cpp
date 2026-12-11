@@ -325,9 +325,6 @@ bool InsertionSort()
 {
         if (!g.head || g.size < 2) return true;
 
-        // ---------- Первый вход: i = 1 ----------
-        // resetAlgorithmState() ставит iNode = head (i = 0).
-        // Для вставок i = 0 уже "отсортирован", поэтому стартуем с i = 1.
         if (!g.innerStarted && g.iNode == g.head)
         {
             g.iNode = g.head->next;   // i = 1
@@ -344,7 +341,6 @@ bool InsertionSort()
 
             if (!g.innerStarted)
             {
-                // старт нового i...
                 g.jNode = g.head;
                 g.key   = g.iNode->value;
                 g.innerStarted = true;
@@ -352,16 +348,15 @@ bool InsertionSort()
             }
 
 
-            // Ищем первый узел, где value > key (место вставки)
+            // Ищем первый узел, где value > key
             if (g.jNode != g.iNode && g.jNode->value <= g.key)
             {
                 g.jNode = g.jNode->next;
-                return false; // <--- ВАЖНО: выходим, чтобы экран перерисовался!
+                return false; 
             }
 
             if (g.jNode == g.iNode)
             {
-                // key уже на своём месте (все слева <= key) → i++
                 g.pass++;
                 g.iNode = g.iNode->next;
                 g.innerStarted = false;
@@ -375,7 +370,6 @@ bool InsertionSort()
                 return false;
             }
 
-            // Нашли место вставки → мигаем парой (jNode, iNode)
             startBlink(g.jNode, g.iNode);
             return false;
         }
@@ -404,15 +398,12 @@ bool InsertionSort()
             }
             g.iNode->value = carry;
 
-            // Переход к следующему i
             g.pass++;
             g.iNode = g.iNode->next;
             g.innerStarted = false;
             g.jNode = nullptr;
             g.comparing1 = g.comparing2 = nullptr;
 
-            // ВАЖНО: Мы НЕ возвращаем true здесь!
-            // Мы возвращаем false, чтобы canvas->update() отрисовал сдвиг.
             g.phase = PhaseMove;
             return false;
         }
